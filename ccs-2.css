@@ -199,7 +199,7 @@ body {
     z-index: 9999;
     background-image:
       radial-gradient(rgba(255,255,255,0.92), rgba(255,255,255,0.92)),
-      url('https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=1600&q=60');
+      url('foto0.jpg');
     background-size: cover;
     background-position: center;
 }
@@ -2685,3 +2685,37 @@ html body .wrap-evento .icono-copas { animation-name: icono-brindis; animation-d
 .modal-names { font-size: clamp(2.4rem, 9vw, 3.4rem) !important; line-height: 1.15; }
 .modal-names .ampersand { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: 0.6em; }
 .footer .nombres-script { font-size: clamp(2.4rem, 8vw, 3rem) !important; margin: 0.25rem 0 !important; }
+
+
+/* ===== Carrusel: fotos lo más grandes posible (misma altura de sección) =====
+   Un solo carrusel propio para PC y móvil (sin librerías externas). */
+.carousel-mobile { display: none !important; }
+.carousel-desktop { display: block !important; }
+.gallery-section .carousel-desktop .carousel-item img {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: cover !important;
+  object-position: center !important;
+}
+@media (max-width: 768px) {
+  .gallery-section .carousel-desktop .carousel-track-container { padding-left: 0 !important; padding-right: 0 !important; }
+  .gallery-section .carousel-desktop .carousel-track { gap: 0 !important; }
+  .gallery-section .carousel-desktop .carousel-item {
+    flex: 0 0 100% !important;
+    max-width: 100% !important;
+    height: 440px !important;
+    padding: 0 10px !important;
+    transform: none !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+  .gallery-section .carousel-desktop .carousel-item img {
+    border-width: 5px 5px 20px !important;
+  }
+}
+@media (max-width: 480px) {
+  .gallery-section .carousel-desktop .carousel-item { height: 400px !important; }
+  .gallery-section .carousel-desktop .carousel-item img { border-width: 4px 4px 16px !important; }
+}

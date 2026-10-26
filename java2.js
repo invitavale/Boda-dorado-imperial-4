@@ -330,7 +330,13 @@ function initializeCarousel() {
     let isTransitioning = false;
     const setTransition = (enabled) => {
         track.style.transition = enabled ? 'transform 0.5s ease-in-out' : 'none';
-        isTransitioning = enabled;
+    };
+    // Seguro: si por algún motivo no llega 'transitionend', se libera igual
+    let unlockTimer = null;
+    const lock = () => {
+        isTransitioning = true;
+        clearTimeout(unlockTimer);
+        unlockTimer = setTimeout(() => { isTransitioning = false; }, 700);
     };
 
     // Medir paso real entre tarjetas: ancho de item (offsetWidth) + gap del track
@@ -373,6 +379,7 @@ function initializeCarousel() {
 
     const goNext = () => {
         if (isTransitioning) return;
+        lock();
         index += 1;
         setTransition(true);
         translateTo();
@@ -380,6 +387,7 @@ function initializeCarousel() {
     };
     const goPrev = () => {
         if (isTransitioning) return;
+        lock();
         index -= 1;
         setTransition(true);
         translateTo();
@@ -389,12 +397,24 @@ function initializeCarousel() {
     nextBtn && nextBtn.addEventListener('click', goNext);
     prevBtn && prevBtn.addEventListener('click', goPrev);
 
+    // Deslizar con el dedo (móvil)
+    let touchX = null;
+    track.addEventListener('touchstart', (e) => { touchX = e.touches[0].clientX; }, { passive: true });
+    track.addEventListener('touchend', (e) => {
+        if (touchX === null) return;
+        const dx = e.changedTouches[0].clientX - touchX;
+        touchX = null;
+        if (Math.abs(dx) > 40) (dx < 0 ? goNext : goPrev)();
+    }, { passive: true });
+
     // Auto-play
     setInterval(goNext, 4000);
 
     // Snap en bordes de clones
-    track.addEventListener('transitionend', () => {
+    track.addEventListener('transitionend', (e) => {
+        if (e.target !== track) return; // ignorar transiciones de las fotos (hover)
         isTransitioning = false;
+        clearTimeout(unlockTimer);
         const totalExtended = originalCount + 2 * visibleSlides;
         if (index >= originalCount + visibleSlides) {
             // Pasó al bloque clonado del final -> volver al primer original
@@ -462,29 +482,28 @@ function openLocation(location) {
     exampleAction("Ubicación", "Este botón es de ejemplo. Acá se abrirá el mapa con la dirección real.");
 }
 
+// Álbum compartido de Google Fotos
 function shareFotos() {
-    // EJEMPLO: reemplaza esto por window.open(driveUrl, '_blank') con el
-    // enlace real de tu carpeta de Google Drive para subir fotos.
-    exampleAction("Comparte tus fotos", "Este botón es de ejemplo. Acá se abrirá el enlace real a la carpeta de Google Drive.");
+    window.open('https://photos.app.goo.gl/b2UVjmavA8Pwxa6X6', '_blank', 'noopener');
 }
 
+// Código de vestimenta: imagen flotante (vive en regalo-modal.js)
 function showDressCode() {
-    showToast("Dress Code", "Elegante sport - Colores tierra y dorados son bienvenidos 👔");
+    if (window.openDressCodeModal) window.openDressCodeModal();
 }
 
 function showTips() {
     showToast("Tips y Notas", "La ceremonia será al aire libre. Se recomienda llegar 15 minutos antes ⛪");
 }
 
+// Regalos: el modal (datos bancarios / mesa de regalos) vive en regalo-modal.js
 function showGifts() {
-    // EJEMPLO: reemplaza esto por el enlace o la información real sobre los regalos.
-    exampleAction("Nuestro regalo es tu presencia", "Este botón es de ejemplo. Acá irá la información real sobre los regalos.");
+    if (window.openGiftModal) window.openGiftModal();
 }
 
+// Confirmación de asistencia (Google Form)
 function confirmAttendance() {
-    // EJEMPLO: reemplaza esto por window.open(googleFormUrl, '_blank') con
-    // el enlace real de tu Google Form de confirmación de asistencia.
-    exampleAction("Confirmar asistencia", "Este botón es de ejemplo. Acá se abrirá el enlace real al formulario de confirmación.");
+    window.open('https://docs.google.com/forms/d/e/1FAIpQLScxojtt9jqEa84t0NWAciUShVSkWZlxG8qITy1HFrg_ssM1qA/viewform?usp=publish-editor', '_blank', 'noopener');
 }
 
 // Sistema de Toast
